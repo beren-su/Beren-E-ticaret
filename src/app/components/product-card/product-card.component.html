@@ -1,0 +1,91 @@
+<mat-card class="product-card" [class.featured]="product.isFeatured">
+  <!-- Product Badges -->
+  <div class="product-badges">
+    <span class="badge new" *ngIf="product.isNew">Yeni</span>
+    <span class="badge featured" *ngIf="product.isFeatured">Öne Çıkan</span>
+    <span class="badge discount" *ngIf="product.discount && product.discount > 0">
+      %{{ product.discount }} İndirim
+    </span>
+  </div>
+
+  <!-- Wishlist Button -->
+  <button mat-icon-button 
+          class="wishlist-btn" 
+          [class.active]="isInWishlist"
+          (click)="toggleWishlist($event)">
+    <mat-icon>{{ isInWishlist ? 'favorite' : 'favorite_border' }}</mat-icon>
+  </button>
+
+  <!-- Product Image -->
+  <div class="product-image" [routerLink]="['/product', product.id]">
+    <img [src]="product.imageUrl" 
+         [alt]="product.name" 
+         loading="lazy"
+         (error)="onImageError($event)">
+    <div class="image-overlay">
+      <button mat-fab color="primary" class="quick-view-btn">
+        <mat-icon>visibility</mat-icon>
+      </button>
+    </div>
+  </div>
+  
+  <mat-card-content>
+    <!-- Product Info -->
+    <div class="product-info">
+      <h3 class="product-name" [routerLink]="['/product', product.id]">
+        {{ product.name }}
+      </h3>
+      
+      <p class="product-category">{{ product.category }}</p>
+      
+      <!-- Rating -->
+      <div class="rating" *ngIf="product.rating">
+        <app-rating [rating]="product.rating" [readonly]="true"></app-rating>
+        <span class="review-count" *ngIf="product.reviewCount">
+          ({{ product.reviewCount }})
+        </span>
+      </div>
+
+      <!-- Price -->
+      <div class="price-section">
+        <span class="current-price">
+          {{ getCurrentPrice() | currency:'TRY':'symbol':'1.0-0' }}
+        </span>
+        <span class="original-price" *ngIf="product.discount && product.discount > 0">
+          {{ product.price | currency:'TRY':'symbol':'1.0-0' }}
+        </span>
+      </div>
+
+      <!-- Stock Info -->
+      <div class="stock-info" [class.low-stock]="product.stock < 5" [class.out-of-stock]="product.stock === 0">
+        <mat-icon>{{ product.stock > 0 ? 'check_circle' : 'cancel' }}</mat-icon>
+        <span>{{ getStockText() }}</span>
+      </div>
+    </div>
+  </mat-card-content>
+  
+  <mat-card-actions>
+    <div class="action-buttons">
+      <button 
+        mat-raised-button 
+        color="primary" 
+        [disabled]="product.stock === 0"
+        (click)="addToCart()"
+        class="add-to-cart-btn">
+        <mat-icon>add_shopping_cart</mat-icon>
+        {{ product.stock === 0 ? 'Stokta Yok' : 'Sepete Ekle' }}
+      </button>
+      
+      <!-- EKLENEN: Hızlı Satın Al -->
+      <button 
+        mat-stroked-button 
+        color="accent" 
+        [disabled]="product.stock === 0"
+        (click)="quickBuy()"
+        class="quick-buy-btn">
+        <mat-icon>flash_on</mat-icon>
+        Hızlı Al
+      </button>
+    </div>
+  </mat-card-actions>
+</mat-card>

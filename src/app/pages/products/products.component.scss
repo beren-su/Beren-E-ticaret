@@ -1,0 +1,201 @@
+.products-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+
+  h1 {
+    margin: 0 0 8px 0;
+    color: #333;
+    font-size: 32px;
+  }
+
+  p {
+    margin: 0;
+    color: #666;
+    font-size: 16px;
+  }
+}
+
+// Filtreleme Bölümü
+.filters-section {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  .search-bar {
+    margin-bottom: 20px;
+
+    .search-input {
+      width: 100%;
+      max-width: 400px;
+    }
+  }
+
+  .filter-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    mat-form-field {
+      min-width: 200px;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 4px;
+      background: white;
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+      button {
+        border-radius: 4px;
+        transition: all 0.2s;
+
+        &.active {
+          background: #1976d2;
+          color: white;
+        }
+
+        &:hover:not(.active) {
+          background: #f0f0f0;
+        }
+      }
+    }
+  }
+}
+
+// Sonuç Bilgisi
+.results-info {
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  background: #e3f2fd;
+  border-radius: 8px;
+  border-left: 4px solid #1976d2;
+
+  p {
+    margin: 0;
+    color: #1976d2;
+    font-weight: 500;
+  }
+}
+
+// Ürün Konteyneri
+.products-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+
+  &.list-view {
+    grid-template-columns: 1fr;
+    gap: 16px;
+
+    .product-item {
+      app-product-card {
+        ::ng-deep .product-card {
+          flex-direction: row;
+          height: auto;
+          min-height: 200px;
+
+          .product-image {
+            width: 200px;
+            height: 200px;
+            flex-shrink: 0;
+          }
+
+          .product-content {
+            flex: 1;
+            padding: 20px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Boş Sonuç
+.empty-results {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    color: #ccc;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    color: #333;
+  }
+
+  p {
+    margin-bottom: 24px;
+  }
+}
+
+// Sayfalama
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .products-page {
+    padding: 16px;
+  }
+
+  .filters-section {
+    padding: 16px;
+
+    .filter-controls {
+      flex-direction: column;
+      align-items: stretch;
+
+      mat-form-field {
+        min-width: auto;
+      }
+
+      .view-toggle {
+        align-self: center;
+      }
+    }
+  }
+
+  .products-container {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+
+    &.list-view {
+      grid-template-columns: 1fr;
+
+      .product-item {
+        app-product-card {
+          ::ng-deep .product-card {
+            flex-direction: column;
+            height: auto;
+
+            .product-image {
+              width: 100%;
+              height: 200px;
+            }
+          }
+        }
+      }
+    }
+  }
+}

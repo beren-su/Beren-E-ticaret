@@ -1,0 +1,93 @@
+<div class="cart-page">
+  <div class="page-header">
+    <h1>Sepetim</h1>
+    <p *ngIf="cartItems.length > 0">{{ cartItems.length }} farklı ürün</p>
+  </div>
+
+  <div *ngIf="cartItems.length > 0; else emptyCart" class="cart-content">
+    <div class="cart-items">
+      <mat-card *ngFor="let item of cartItems" class="cart-item">
+        <div class="item-image">
+          <img [src]="item.imageUrl" [alt]="item.productName">
+        </div>
+        
+        <div class="item-info">
+          <h3>{{ item.productName }}</h3>
+          <p class="item-price">{{ item.price | currency:'TRY':'symbol':'1.0-0' }}</p>
+        </div>
+        
+        <div class="quantity-controls">
+          <button mat-icon-button (click)="decreaseQuantity(item)" [disabled]="item.quantity <= 1">
+            <mat-icon>remove</mat-icon>
+          </button>
+          <span class="quantity">{{ item.quantity }}</span>
+          <button mat-icon-button (click)="increaseQuantity(item)">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+        
+        <div class="item-subtotal">
+          <span class="subtotal">{{ item.subtotal | currency:'TRY':'symbol':'1.0-0' }}</span>
+        </div>
+        
+        <div class="item-actions">
+          <button mat-icon-button color="warn" (click)="removeItem(item)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="cart-summary">
+      <mat-card class="summary-card">
+        <mat-card-header>
+          <mat-card-title>Sipariş Özeti</mat-card-title>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <div class="summary-row">
+            <span>Ara Toplam:</span>
+            <span>{{ getCartTotal() | currency:'TRY':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Kargo:</span>
+            <span>{{ getCartTotal() > 500 ? 'Ücretsiz' : '29,90 TL' }}</span>
+          </div>
+          <hr>
+          <div class="summary-row total">
+            <span>Toplam:</span>
+            <span>{{ getFinalTotal() | currency:'TRY':'symbol':'1.0-0' }}</span>
+          </div>
+          
+          <div class="free-shipping-info" *ngIf="getCartTotal() <= 500">
+            <mat-icon>local_shipping</mat-icon>
+            <span>{{ 500 - getCartTotal() | currency:'TRY':'symbol':'1.0-0' }} daha alışveriş yapın, kargo ücretsiz!</span>
+          </div>
+        </mat-card-content>
+        
+        <mat-card-actions>
+          <button mat-raised-button color="primary" class="checkout-btn" (click)="proceedToCheckout()">
+            <mat-icon>payment</mat-icon>
+            Ödemeye Geç
+          </button>
+          <button mat-stroked-button (click)="clearCart()" class="clear-cart-btn">
+            <mat-icon>clear_all</mat-icon>
+            Sepeti Temizle
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+
+  <ng-template #emptyCart>
+    <div class="empty-cart">
+      <mat-icon>shopping_cart</mat-icon>
+      <h2>Sepetiniz Boş</h2>
+      <p>Henüz sepetinizde ürün bulunmamaktadır.</p>
+      <button mat-raised-button color="primary" routerLink="/products">
+        <mat-icon>shopping_bag</mat-icon>
+        Alışverişe Başla
+      </button>
+    </div>
+  </ng-template>
+</div>

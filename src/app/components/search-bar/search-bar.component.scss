@@ -1,0 +1,77 @@
+.search-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+
+    .search-field {
+      flex: 1;
+      
+      .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+      }
+    }
+
+    .filter-button {
+      flex-shrink: 0;
+    }
+  }
+
+  .filters-panel {
+    border-top: 1px solid #e0e0e0;
+    padding: 24px;
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+
+      .price-range {
+        label {
+          display: block;
+          font-size: 14px;
+          color: #666;
+          margin-bottom: 8px;
+        }
+
+        .price-inputs {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .price-separator {
+            color: #666;
+            font-weight: 500;
+          }
+
+          mat-form-field {
+            flex: 1;
+          }
+        }
+      }
+    }
+
+    .filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .search-container {
+    .filters-panel {
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<div class="user-login-page">
+  <div class="login-container">
+    <mat-card class="login-card">
+      <mat-card-header>
+        <div class="login-header">
+          <mat-icon class="user-icon">person</mat-icon>
+          <h2>Kullanıcı Girişi</h2>
+          <p>Hesabınıza giriş yapın</p>
+        </div>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="login-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Kullanıcı Adı</mat-label>
+            <input matInput 
+                   formControlName="username" 
+                   placeholder="Kullanıcı adınızı girin"
+                   required>
+            <mat-icon matSuffix>person</mat-icon>
+            <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+              Kullanıcı adı gereklidir
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Şifre</mat-label>
+            <input matInput 
+                   [type]="hidePassword ? 'password' : 'text'"
+                   formControlName="password" 
+                   placeholder="Şifrenizi girin"
+                   required>
+            <button mat-icon-button 
+                    matSuffix 
+                    type="button"
+                    (click)="hidePassword = !hidePassword">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+              Şifre gereklidir
+            </mat-error>
+          </mat-form-field>
+
+          <div class="login-actions">
+            <button mat-raised-button 
+                    color="primary" 
+                    type="submit"
+                    [disabled]="loginForm.invalid || isLoading"
+                    class="login-btn">
+              <mat-icon *ngIf="!isLoading">login</mat-icon>
+              <mat-icon *ngIf="isLoading" class="spinner">refresh</mat-icon>
+              {{ isLoading ? 'Giriş Yapılıyor...' : 'Giriş Yap' }}
+            </button>
+
+            <button mat-button 
+                    type="button" 
+                    routerLink="/register"
+                    class="register-btn">
+              <mat-icon>person_add</mat-icon>
+              Hesabınız yok mu? Kayıt olun
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+
+
+
+

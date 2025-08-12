@@ -1,0 +1,211 @@
+<div class="admin-page">
+  <div class="page-header">
+    <h1>Admin Paneli</h1>
+    <p>Ürün ve sipariş yönetimi</p>
+  </div>
+
+  <mat-tab-group class="admin-tabs">
+    <!-- Product Management Tab -->
+    <mat-tab label="Ürün Yönetimi">
+      <div class="tab-content">
+        <div class="section-header">
+          <h2>Ürünler</h2>
+          <button mat-raised-button color="primary" (click)="openProductDialog()">
+            <mat-icon>add</mat-icon>
+            Yeni Ürün Ekle
+          </button>
+        </div>
+
+        <div class="products-table" *ngIf="products.length > 0; else noProducts">
+          <mat-card>
+            <table mat-table [dataSource]="products" class="full-width-table">
+              <!-- Image Column -->
+              <ng-container matColumnDef="image">
+                <th mat-header-cell *matHeaderCellDef>Resim</th>
+                <td mat-cell *matCellDef="let product">
+                  <img [src]="product.imageUrl" [alt]="product.name" class="product-image">
+                </td>
+              </ng-container>
+
+              <!-- Name Column -->
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Ürün Adı</th>
+                <td mat-cell *matCellDef="let product">{{ product.name }}</td>
+              </ng-container>
+
+              <!-- Category Column -->
+              <ng-container matColumnDef="category">
+                <th mat-header-cell *matHeaderCellDef>Kategori</th>
+                <td mat-cell *matCellDef="let product">{{ product.category }}</td>
+              </ng-container>
+
+              <!-- Price Column -->
+              <ng-container matColumnDef="price">
+                <th mat-header-cell *matHeaderCellDef>Fiyat</th>
+                <td mat-cell *matCellDef="let product">{{ product.price | currency:'TRY':'symbol':'1.0-0' }}</td>
+              </ng-container>
+
+              <!-- Stock Column -->
+              <ng-container matColumnDef="stock">
+                <th mat-header-cell *matHeaderCellDef>Stok</th>
+                <td mat-cell *matCellDef="let product">
+                  <span [class.low-stock]="product.stock < 5">{{ product.stock }}</span>
+                </td>
+              </ng-container>
+
+              <!-- Actions Column -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>İşlemler</th>
+                <td mat-cell *matCellDef="let product">
+                  <button mat-icon-button color="primary" (click)="editProduct(product)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deleteProduct(product)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="productColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: productColumns;"></tr>
+            </table>
+          </mat-card>
+        </div>
+
+        <ng-template #noProducts>
+          <div class="empty-state">
+            <mat-icon>inventory</mat-icon>
+            <h3>Henüz Ürün Yok</h3>
+            <p>Yeni ürün eklemek için yukarıdaki butonu kullanın.</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+
+    <!-- Order Management Tab -->
+    <mat-tab label="Sipariş Yönetimi">
+      <div class="tab-content">
+        <div class="section-header">
+          <h2>Siparişler</h2>
+          <span class="order-count">{{ orders.length }} sipariş</span>
+        </div>
+
+        <div class="orders-table" *ngIf="orders.length > 0; else noOrders">
+          <mat-card>
+            <table mat-table [dataSource]="orders" class="full-width-table">
+              <!-- Order ID Column -->
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef>Sipariş No</th>
+                <td mat-cell *matCellDef="let order">{{ order.id }}</td>
+              </ng-container>
+
+              <!-- Customer Column -->
+              <ng-container matColumnDef="customer">
+                <th mat-header-cell *matHeaderCellDef>Müşteri</th>
+                <td mat-cell *matCellDef="let order">
+                  {{ order.userInfo.firstName }} {{ order.userInfo.lastName }}
+                </td>
+              </ng-container>
+
+              <!-- Date Column -->
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>Tarih</th>
+                <td mat-cell *matCellDef="let order">{{ order.date | date:'dd/MM/yyyy HH:mm' }}</td>
+              </ng-container>
+
+              <!-- Total Column -->
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef>Toplam</th>
+                <td mat-cell *matCellDef="let order">{{ order.total | currency:'TRY':'symbol':'1.0-0' }}</td>
+              </ng-container>
+
+              <!-- Status Column -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Durum</th>
+                <td mat-cell *matCellDef="let order">
+                  <mat-select [value]="order.status" (selectionChange)="updateOrderStatus(order, $event.value)">
+                    <mat-option value="Hazırlanıyor">Hazırlanıyor</mat-option>
+                    <mat-option value="Kargoda">Kargoda</mat-option>
+                    <mat-option value="Teslim Edildi">Teslim Edildi</mat-option>
+                    <mat-option value="İptal Edildi">İptal Edildi</mat-option>
+                  </mat-select>
+                </td>
+              </ng-container>
+
+              <!-- Actions Column -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>İşlemler</th>
+                <td mat-cell *matCellDef="let order">
+                  <button mat-icon-button (click)="viewOrderDetails(order)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="orderColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: orderColumns;"></tr>
+            </table>
+          </mat-card>
+        </div>
+
+        <ng-template #noOrders>
+          <div class="empty-state">
+            <mat-icon>receipt_long</mat-icon>
+            <h3>Henüz Sipariş Yok</h3>
+            <p>Müşteriler sipariş verdiğinde burada görünecek.</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <!-- Product Dialog -->
+  <div *ngIf="showProductDialog" class="dialog-overlay" (click)="closeProductDialog()">
+    <div class="dialog-container" (click)="$event.stopPropagation()">
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="product-form">
+        <h3>{{ isEditMode ? 'Ürün Düzenle' : 'Yeni Ürün Ekle' }}</h3>
+        
+        <mat-form-field appearance="outline">
+          <mat-label>Ürün Adı</mat-label>
+          <input matInput formControlName="name" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Kategori</mat-label>
+          <mat-select formControlName="category" required>
+            <mat-option *ngFor="let category of categories" [value]="category">
+              {{ category }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fiyat (TL)</mat-label>
+          <input matInput type="number" formControlName="price" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Stok</mat-label>
+          <input matInput type="number" formControlName="stock" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Açıklama</mat-label>
+          <textarea matInput formControlName="description" rows="3" required></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Resim URL</mat-label>
+          <input matInput formControlName="imageUrl" required>
+        </mat-form-field>
+
+        <div class="dialog-actions">
+          <button type="button" mat-button (click)="closeProductDialog()">İptal</button>
+          <button type="submit" mat-raised-button color="primary" [disabled]="productForm.invalid">
+            {{ isEditMode ? 'Güncelle' : 'Ekle' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,122 @@
+<mat-toolbar color="primary" class="header">
+  <div class="header-content">
+    <div class="logo-section">
+      <button mat-icon-button routerLink="/products">
+        <mat-icon>shopping_cart</mat-icon>
+      </button>
+      <span class="logo-text" routerLink="/products">Alışveriş Sitesi</span>
+    </div>
+    
+    <nav class="nav-links">
+      <a mat-button routerLink="/products" routerLinkActive="active">Ürünler</a>
+      <a mat-button routerLink="/orders" routerLinkActive="active">Siparişlerim</a>
+      <a mat-button routerLink="/admin" routerLinkActive="active" *ngIf="isAdmin$ | async">Admin</a>
+      <a mat-button routerLink="/admin-login" *ngIf="!(isLoggedIn$ | async)">Admin Girişi</a>
+      <a mat-button routerLink="/login" *ngIf="!(isLoggedIn$ | async)">Kullanıcı Girişi</a>
+      
+      <!-- Kullanıcı Profil Menüsü -->
+      <div class="user-menu" *ngIf="isLoggedIn$ | async">
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-trigger">
+          <mat-icon>account_circle</mat-icon>
+          <span>Profilim</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item routerLink="/profile">
+            <mat-icon>person</mat-icon>
+            <span>Profil Bilgileri</span>
+          </button>
+          <button mat-menu-item routerLink="/profile" [queryParams]="{tab: 'orders'}">
+            <mat-icon>receipt</mat-icon>
+            <span>Siparişlerim</span>
+          </button>
+          <button mat-menu-item routerLink="/profile" [queryParams]="{tab: 'cards'}">
+            <mat-icon>credit_card</mat-icon>
+            <span>Kartlarım</span>
+          </button>
+          <button mat-menu-item routerLink="/profile" [queryParams]="{tab: 'addresses'}">
+            <mat-icon>location_on</mat-icon>
+            <span>Adreslerim</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Çıkış Yap</span>
+          </button>
+        </mat-menu>
+      </div>
+    </nav>
+    
+    <div class="header-actions">
+      <!-- Dark Mode Toggle -->
+      <button mat-icon-button (click)="toggleTheme()" class="action-button" 
+              [title]="(isDarkMode$ | async) ? 'Açık Tema' : 'Koyu Tema'">
+        <mat-icon>{{ (isDarkMode$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <!-- Wishlist Button -->
+      <button mat-icon-button routerLink="/wishlist" class="action-button">
+        <mat-icon [matBadge]="wishlistCount$ | async" 
+                  matBadgeColor="accent" 
+                  [matBadgeHidden]="(wishlistCount$ | async) === 0"
+                  matBadgeSize="small">
+          favorite
+        </mat-icon>
+      </button>
+
+      <!-- Cart Button -->
+      <button mat-icon-button routerLink="/cart" class="action-button">
+        <mat-icon [matBadge]="cartItemCount$ | async" 
+                  matBadgeColor="accent" 
+                  [matBadgeHidden]="(cartItemCount$ | async) === 0">
+          shopping_cart
+        </mat-icon>
+      </button>
+
+      <!-- Mobile Menu -->
+      <button mat-icon-button class="mobile-menu" (click)="toggleMobileMenu()">
+        <mat-icon>menu</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-nav" *ngIf="showMobileMenu" [@slideDown]>
+    <button mat-button (click)="toggleTheme(); closeMobileMenu()">
+      <mat-icon>{{ (isDarkMode$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      {{ (isDarkMode$ | async) ? 'Açık Tema' : 'Koyu Tema' }}
+    </button>
+    <a mat-button routerLink="/products" (click)="closeMobileMenu()">Ürünler</a>
+    <a mat-button routerLink="/orders" (click)="closeMobileMenu()">Siparişlerim</a>
+    <a mat-button routerLink="/wishlist" (click)="closeMobileMenu()">Favorilerim</a>
+    <a mat-button routerLink="/cart" (click)="closeMobileMenu()">Sepetim</a>
+    
+    <!-- Mobile Kullanıcı Menüsü -->
+    <div *ngIf="isLoggedIn$ | async" class="mobile-user-menu">
+      <a mat-button routerLink="/profile" (click)="closeMobileMenu()">
+        <mat-icon>person</mat-icon>
+        Profilim
+      </a>
+      <a mat-button routerLink="/profile" [queryParams]="{tab: 'orders'}" (click)="closeMobileMenu()">
+        <mat-icon>receipt</mat-icon>
+        Siparişlerim
+      </a>
+      <a mat-button routerLink="/profile" [queryParams]="{tab: 'cards'}" (click)="closeMobileMenu()">
+        <mat-icon>credit_card</mat-icon>
+        Kartlarım
+      </a>
+      <a mat-button routerLink="/profile" [queryParams]="{tab: 'addresses'}" (click)="closeMobileMenu()">
+        <mat-icon>location_on</mat-icon>
+        Adreslerim
+      </a>
+    </div>
+    
+    <a mat-button routerLink="/admin" (click)="closeMobileMenu()" *ngIf="isAdmin$ | async">Admin</a>
+    <a mat-button routerLink="/admin-login" (click)="closeMobileMenu()" *ngIf="!(isLoggedIn$ | async)">Admin Girişi</a>
+    <a mat-button routerLink="/login" (click)="closeMobileMenu()" *ngIf="!(isLoggedIn$ | async)">Kullanıcı Girişi</a>
+    <button mat-button (click)="logout(); closeMobileMenu()" *ngIf="isLoggedIn$ | async">
+      <mat-icon>logout</mat-icon>
+      Çıkış
+    </button>
+  </div>
+</mat-toolbar>

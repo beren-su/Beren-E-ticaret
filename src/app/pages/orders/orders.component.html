@@ -1,0 +1,117 @@
+<div class="orders-page">
+  <div class="page-header">
+    <h1>Siparişlerim</h1>
+    <p *ngIf="orders.length > 0">{{ orders.length }} sipariş bulundu</p>
+  </div>
+
+  <div *ngIf="orders.length > 0; else noOrders" class="orders-content">
+    <mat-card *ngFor="let order of orders" class="order-card">
+      <mat-card-header>
+        <div class="order-header">
+          <div class="order-info">
+            <h3>Sipariş #{{ order.id }}</h3>
+            <p class="order-date">{{ order.date | date:'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+          <div class="order-status">
+            <mat-chip [class]="getStatusClass(order.status)">
+              {{ order.status }}
+            </mat-chip>
+          </div>
+        </div>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="order-details">
+          <div class="customer-info">
+            <h4>Müşteri Bilgileri</h4>
+            <div class="info-grid">
+              <div class="info-item">
+                <mat-icon>person</mat-icon>
+                <div>
+                  <span class="label">Ad Soyad:</span>
+                  <span class="value">{{ order.userInfo.firstName }} {{ order.userInfo.lastName }}</span>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon>email</mat-icon>
+                <div>
+                  <span class="label">E-posta:</span>
+                  <span class="value">{{ order.userInfo.email }}</span>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon>phone</mat-icon>
+                <div>
+                  <span class="label">Telefon:</span>
+                  <span class="value">{{ order.userInfo.phone }}</span>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon>location_on</mat-icon>
+                <div>
+                  <span class="label">Adres:</span>
+                  <span class="value">{{ order.userInfo.address }}, {{ order.userInfo.city }}</span>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <mat-icon>payment</mat-icon>
+                <div>
+                  <span class="label">Ödeme:</span>
+                  <span class="value">{{ getPaymentMethodName(order.userInfo.paymentMethod) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-items">
+            <h4>Sipariş İçeriği</h4>
+            <div class="items-list">
+              <div *ngFor="let item of order.items" class="order-item">
+                <img [src]="item.imageUrl" [alt]="item.productName" class="item-image">
+                <div class="item-info">
+                  <span class="item-name">{{ item.productName }}</span>
+                  <span class="item-details">{{ item.quantity }} adet × {{ item.price | currency:'TRY':'symbol':'1.0-0' }}</span>
+                </div>
+                <span class="item-total">{{ item.subtotal | currency:'TRY':'symbol':'1.0-0' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-total">
+            <div class="total-amount">
+              <strong>Toplam: {{ order.total | currency:'TRY':'symbol':'1.0-0' }}</strong>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions *ngIf="order.status !== 'Teslim Edildi' && order.status !== 'İptal Edildi'">
+        <button mat-button color="warn" (click)="cancelOrder(order)">
+          <mat-icon>cancel</mat-icon>
+          Siparişi İptal Et
+        </button>
+        
+        <button mat-button color="primary" (click)="trackOrder(order)">
+          <mat-icon>local_shipping</mat-icon>
+          Siparişi Takip Et
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <ng-template #noOrders>
+    <div class="no-orders">
+      <mat-icon>receipt_long</mat-icon>
+      <h2>Henüz Sipariş Yok</h2>
+      <p>Henüz hiç sipariş vermemişsiniz.</p>
+      <button mat-raised-button color="primary" routerLink="/products">
+        <mat-icon>shopping_bag</mat-icon>
+        Alışverişe Başla
+      </button>
+    </div>
+  </ng-template>
+</div>

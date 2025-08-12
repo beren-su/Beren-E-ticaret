@@ -1,0 +1,81 @@
+<div class="search-container">
+  <div class="search-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Ürün ara...</mat-label>
+      <input matInput 
+             [value]="searchTerm" 
+             (input)="onSearchChange($event)"
+             placeholder="Ürün, kategori veya marka ara">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    
+    <button mat-icon-button (click)="toggleFilters()" class="filter-button">
+      <mat-icon [matBadge]="activeFilterCount" 
+                [matBadgeHidden]="activeFilterCount === 0"
+                matBadgeColor="accent"
+                matBadgeSize="small">
+        tune
+      </mat-icon>
+    </button>
+  </div>
+
+  <!-- Advanced Filters -->
+  <div class="filters-panel" *ngIf="showFilters" [@slideDown]>
+    <div class="filters-grid">
+      <!-- Category Filter -->
+      <mat-form-field appearance="outline">
+        <mat-label>Kategori</mat-label>
+        <mat-select [value]="filters.category" (selectionChange)="updateCategory($event.value)">
+          <mat-option value="">Tüm Kategoriler</mat-option>
+          <mat-option *ngFor="let category of categories" [value]="category">
+            {{ category }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Price Range -->
+      <div class="price-range">
+        <label>Fiyat Aralığı</label>
+        <div class="price-inputs">
+          <mat-form-field appearance="outline">
+            <mat-label>Min</mat-label>
+            <input matInput type="number" 
+                   [value]="filters.minPrice" 
+                   (input)="updateMinPrice($event)">
+          </mat-form-field>
+          <span class="price-separator">-</span>
+          <mat-form-field appearance="outline">
+            <mat-label>Max</mat-label>
+            <input matInput type="number" 
+                   [value]="filters.maxPrice" 
+                   (input)="updateMaxPrice($event)">
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Sort Options -->
+      <mat-form-field appearance="outline">
+        <mat-label>Sırala</mat-label>
+        <mat-select [value]="filters.sortBy + '_' + filters.sortOrder" 
+                    (selectionChange)="updateSort($event.value)">
+          <mat-option value="newest_desc">En Yeni</mat-option>
+          <mat-option value="price_asc">Fiyat (Artan)</mat-option>
+          <mat-option value="price_desc">Fiyat (Azalan)</mat-option>
+          <mat-option value="name_asc">İsim (A-Z)</mat-option>
+          <mat-option value="name_desc">İsim (Z-A)</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Stock Filter -->
+      <mat-checkbox [checked]="filters.inStock" 
+                    (change)="updateStockFilter($event.checked)">
+        Sadece Stokta Olanlar
+      </mat-checkbox>
+    </div>
+
+    <div class="filter-actions">
+      <button mat-button (click)="resetFilters()">Filtreleri Temizle</button>
+      <button mat-raised-button color="primary" (click)="applyFilters()">Uygula</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,355 @@
+<div class="checkout-page">
+  <div class="page-header">
+    <h1>Ödeme</h1>
+    <p>Siparişinizi tamamlamak için bilgilerinizi girin</p>
+  </div>
+
+  <div class="checkout-content" *ngIf="cartItems.length > 0; else emptyCart">
+    <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" class="checkout-form">
+      <mat-stepper orientation="vertical" #stepper>
+        <!-- Step 1: Customer Information -->
+        <mat-step [stepControl]="customerInfoForm" label="Müşteri Bilgileri">
+          <div formGroupName="customerInfo" class="form-section">
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Ad</mat-label>
+                <input matInput formControlName="firstName" required>
+                <mat-error *ngIf="customerInfoForm.get('firstName')?.hasError('required')">
+                  Ad alanı zorunludur
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Soyad</mat-label>
+                <input matInput formControlName="lastName" required>
+                <mat-error *ngIf="customerInfoForm.get('lastName')?.hasError('required')">
+                  Soyad alanı zorunludur
+                </mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>E-posta</mat-label>
+                <input matInput type="email" formControlName="email" required>
+                <mat-error *ngIf="customerInfoForm.get('email')?.hasError('required')">
+                  E-posta alanı zorunludur
+                </mat-error>
+                <mat-error *ngIf="customerInfoForm.get('email')?.hasError('email')">
+                  Geçerli bir e-posta adresi girin
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Telefon</mat-label>
+                <input matInput formControlName="phone" required>
+                <mat-error *ngIf="customerInfoForm.get('phone')?.hasError('required')">
+                  Telefon alanı zorunludur
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+          
+          <div class="step-actions">
+            <button mat-raised-button color="primary" matStepperNext [disabled]="customerInfoForm.invalid">
+              Devam Et
+            </button>
+          </div>
+        </mat-step>
+
+        <!-- Step 2: Address Information -->
+        <mat-step [stepControl]="addressInfoForm" label="Adres Bilgileri">
+          <div formGroupName="addressInfo" class="form-section">
+            <!-- Kayıtlı Adres Seçimi -->
+            <div *ngIf="isLoggedIn && savedAddresses.length > 0" class="saved-addresses">
+              <mat-checkbox formControlName="useSavedAddress" (change)="onUseSavedAddressChange()">
+                Kayıtlı adresimi kullan
+              </mat-checkbox>
+              
+              <div *ngIf="paymentInfoForm.get('useSavedAddress')?.value" class="saved-address-list">
+                <mat-radio-group formControlName="selectedAddressId">
+                  <mat-radio-button *ngFor="let address of savedAddresses" [value]="address.id" class="address-option">
+                    <div class="address-details">
+                      <strong>{{ address.title }}</strong>
+                      <p>{{ address.address }}, {{ address.city }}</p>
+                      <span *ngIf="address.isDefault" class="default-badge">Varsayılan</span>
+                    </div>
+                  </mat-radio-button>
+                </mat-radio-group>
+              </div>
+            </div>
+
+            <!-- Yeni Adres Formu -->
+            <div *ngIf="!paymentInfoForm.get('useSavedAddress')?.value">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Adres</mat-label>
+                <textarea matInput formControlName="address" rows="3" required></textarea>
+                <mat-error *ngIf="addressInfoForm.get('address')?.hasError('required')">
+                  Adres alanı zorunludur
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Şehir</mat-label>
+                <input matInput formControlName="city" required>
+                <mat-error *ngIf="addressInfoForm.get('city')?.hasError('required')">
+                  Şehir alanı zorunludur
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Adres Kaydetme Seçenekleri -->
+              <div *ngIf="isLoggedIn" class="save-options">
+                <mat-checkbox formControlName="saveAddress">
+                  Bu adresi profilinize kaydet
+                </mat-checkbox>
+                
+                <div *ngIf="addressInfoForm.get('saveAddress')?.value" class="save-details">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Adres Başlığı (Opsiyonel)</mat-label>
+                    <input matInput formControlName="addressTitle" placeholder="Ev, İş, vb.">
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>Geri</button>
+            <button mat-raised-button color="primary" matStepperNext [disabled]="addressInfoForm.invalid">
+              Devam Et
+            </button>
+          </div>
+        </mat-step>
+
+        <!-- Step 3: Payment Information -->
+        <mat-step [stepControl]="paymentInfoForm" label="Ödeme Bilgileri">
+          <div formGroupName="paymentInfo" class="form-section">
+            <mat-form-field appearance="outline">
+              <mat-label>Ödeme Yöntemi</mat-label>
+              <mat-select formControlName="paymentMethod" required (selectionChange)="onPaymentMethodChange($event.value)">
+                <mat-option value="credit-card">Kredi Kartı</mat-option>
+                <mat-option value="debit-card">Banka Kartı</mat-option>
+                <mat-option value="cash-on-delivery">Kapıda Ödeme</mat-option>
+              </mat-select>
+              <mat-error *ngIf="paymentInfoForm.get('paymentMethod')?.hasError('required')">
+                Ödeme yöntemi seçiniz
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Kayıtlı Kart Seçimi -->
+            <div *ngIf="isLoggedIn && savedCards.length > 0" class="saved-cards">
+              <mat-checkbox formControlName="useSavedCard" (change)="onUseSavedCardChange()">
+                Kayıtlı kartımı kullan
+              </mat-checkbox>
+              
+              <div *ngIf="paymentInfoForm.get('useSavedCard')?.value" class="saved-card-list">
+                <mat-radio-group formControlName="selectedCardId">
+                  <mat-radio-button *ngFor="let card of savedCards" [value]="card.id" class="card-option">
+                    <div class="card-details">
+                      <strong>{{ getMaskedCardNumber(card.cardNumber) }}</strong>
+                      <p>{{ card.cardHolder }} | {{ card.expiryDate }}</p>
+                      <span *ngIf="card.isDefault" class="default-badge">Varsayılan</span>
+                    </div>
+                  </mat-radio-button>
+                </mat-radio-group>
+              </div>
+            </div>
+
+            <!-- Yeni Kart Bilgileri -->
+            <div *ngIf="!paymentInfoForm.get('useSavedCard')?.value" class="card-details" [@slideDown]>
+              <h4>Kart Bilgileri</h4>
+              <div class="card-form">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Kart Numarası</mat-label>
+                  <input matInput 
+                         formControlName="cardNumber" 
+                         placeholder="1234 5678 9012 3456"
+                         maxlength="19"
+                         (input)="formatCardNumber($event)"
+                         type="text">
+                  <mat-icon matSuffix>credit_card</mat-icon>
+                  <mat-error *ngIf="paymentInfoForm.get('cardNumber')?.hasError('required')">
+                    Kart numarası gereklidir
+                  </mat-error>
+                  <mat-error *ngIf="paymentInfoForm.get('cardNumber')?.hasError('pattern')">
+                    Geçerli bir kart numarası girin
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Kart Sahibi</mat-label>
+                  <input matInput 
+                         formControlName="cardHolder" 
+                         placeholder="AD SOYAD">
+                  <mat-error *ngIf="paymentInfoForm.get('cardHolder')?.hasError('required')">
+                    Kart sahibi adı gereklidir
+                  </mat-error>
+                </mat-form-field>
+
+                <div class="card-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Son Kullanma Tarihi</mat-label>
+                    <input matInput 
+                           formControlName="expiryDate" 
+                           placeholder="MM/YY"
+                           maxlength="5"
+                           (input)="formatExpiryDate($event)">
+                    <mat-error *ngIf="paymentInfoForm.get('expiryDate')?.hasError('required')">
+                      Son kullanma tarihi gereklidir
+                    </mat-error>
+                    <mat-error *ngIf="paymentInfoForm.get('expiryDate')?.hasError('pattern')">
+                      MM/YY formatında girin
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>CVV</mat-label>
+                    <input matInput 
+                           formControlName="cvv" 
+                           type="password"
+                           placeholder="123"
+                           maxlength="4">
+                    <mat-icon matSuffix>security</mat-icon>
+                    <mat-error *ngIf="paymentInfoForm.get('cvv')?.hasError('required')">
+                      CVV gereklidir
+                    </mat-error>
+                    <mat-error *ngIf="paymentInfoForm.get('cvv')?.hasError('pattern')">
+                      3-4 haneli sayı girin
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Kart Kaydetme Seçenekleri -->
+                <div *ngIf="isLoggedIn" class="save-options">
+                  <mat-checkbox formControlName="saveCard">
+                    Bu kartı profilinize kaydet
+                  </mat-checkbox>
+                  
+                  <div *ngIf="paymentInfoForm.get('saveCard')?.value" class="save-details">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Kart Başlığı (Opsiyonel)</mat-label>
+                      <input matInput formControlName="cardTitle" placeholder="Ana Kart, İş Kartı, vb.">
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>Geri</button>
+            <button mat-raised-button color="primary" matStepperNext [disabled]="paymentInfoForm.invalid">
+              Devam Et
+            </button>
+          </div>
+        </mat-step>
+
+        <!-- Step 4: Order Summary -->
+        <mat-step label="Sipariş Özeti">
+          <div class="order-summary">
+            <h3>Sipariş Detayları</h3>
+            
+            <div class="order-items">
+              <div *ngFor="let item of cartItems" class="order-item">
+                <img [src]="item.imageUrl" [alt]="item.productName" class="item-image">
+                <div class="item-details">
+                  <span class="item-name">{{ item.productName }}</span>
+                  <span class="item-quantity">{{ item.quantity }} adet</span>
+                </div>
+                <span class="item-total">{{ item.subtotal | currency:'TRY':'symbol':'1.0-0' }}</span>
+              </div>
+            </div>
+            
+            <div class="order-totals">
+              <div class="total-row">
+                <span>Ara Toplam:</span>
+                <span>{{ getCartTotal() | currency:'TRY':'symbol':'1.0-0' }}</span>
+              </div>
+              <div class="total-row">
+                <span>Kargo:</span>
+                <span>{{ getShippingCost() | currency:'TRY':'symbol':'1.0-0' }}</span>
+              </div>
+              <div class="total-row final-total">
+                <span>Toplam:</span>
+                <span>{{ getFinalTotal() | currency:'TRY':'symbol':'1.0-0' }}</span>
+              </div>
+            </div>
+
+            <!-- Ödeme Bilgileri Özeti -->
+            <div class="payment-summary" *ngIf="checkoutForm.get('paymentInfo.paymentMethod')?.value">
+              <h4>Ödeme Bilgileri</h4>
+              <div class="payment-info">
+                <span>Ödeme Yöntemi:</span>
+                <span>{{ getPaymentMethodName(checkoutForm.get('paymentInfo.paymentMethod')?.value) }}</span>
+              </div>
+              <div class="payment-info" *ngIf="showCardDetails && checkoutForm.get('paymentInfo.cardNumber')?.value">
+                <span>Kart Numarası:</span>
+                <span>**** **** **** {{ getLastFourDigits() }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>Geri</button>
+            <button 
+              mat-raised-button 
+              color="primary" 
+              type="submit"
+              [disabled]="checkoutForm.invalid || isSubmitting"
+              class="place-order-btn">
+              <mat-icon *ngIf="!isSubmitting">shopping_cart_checkout</mat-icon>
+              <mat-icon *ngIf="isSubmitting" class="spinner">refresh</mat-icon>
+              {{ isSubmitting ? 'Sipariş Veriliyor...' : 'Siparişi Tamamla' }}
+            </button>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </form>
+
+    <!-- Order Summary Card -->
+    <div class="summary-sidebar">
+      <mat-card class="summary-card">
+        <mat-card-header>
+          <mat-card-title>Sipariş Özeti</mat-card-title>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <div class="summary-items">
+            <div *ngFor="let item of cartItems" class="summary-item">
+              <span>{{ item.productName }} ({{ item.quantity }}x)</span>
+              <span>{{ item.subtotal | currency:'TRY':'symbol':'1.0-0' }}</span>
+            </div>
+          </div>
+          
+          <hr>
+          
+          <div class="summary-totals">
+            <div class="total-row">
+              <span>Ara Toplam:</span>
+              <span>{{ getCartTotal() | currency:'TRY':'symbol':'1.0-0' }}</span>
+            </div>
+            <div class="total-row">
+              <span>Kargo:</span>
+              <span>{{ getShippingCost() | currency:'TRY':'symbol':'1.0-0' }}</span>
+            </div>
+            <div class="total-row final">
+              <span>Toplam:</span>
+              <span>{{ getFinalTotal() | currency:'TRY':'symbol':'1.0-0' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <ng-template #emptyCart>
+    <div class="empty-cart">
+      <mat-icon>shopping_cart</mat-icon>
+      <h2>Sepetiniz Boş</h2>
+      <p>Ödeme yapmak için sepetinizde ürün bulunması gerekir.</p>
+      <button mat-raised-button color="primary" routerLink="/products">
+        Alışverişe Başla
+      </button>
+    </div>
+  </ng-template>
+</div>

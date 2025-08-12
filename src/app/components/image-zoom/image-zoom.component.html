@@ -1,0 +1,36 @@
+<div class="image-zoom-container">
+  <div class="image-wrapper" 
+       [class.zoomed]="isZoomed"
+       (mouseenter)="onMouseEnter()"
+       (mouseleave)="onMouseLeave()"
+       (mousemove)="onMouseMove($event)">
+    
+    <img [src]="src" 
+         [alt]="alt" 
+         [ngStyle]="getZoomStyle()"
+         class="zoom-image"
+         (error)="onImageError($event)">
+    
+    <div class="zoom-overlay" *ngIf="isZoomed">
+      <div class="zoom-info">
+        Zoom: {{ zoomLevel | number:'1.1-1' }}x
+      </div>
+    </div>
+  </div>
+  
+  <div class="zoom-controls">
+    <button mat-icon-button (click)="zoomOut()" [disabled]="zoomLevel <= 1">
+      <mat-icon>zoom_out</mat-icon>
+    </button>
+    
+    <span class="zoom-level">{{ zoomLevel | number:'1.1-1' }}x</span>
+    
+    <button mat-icon-button (click)="zoomIn()" [disabled]="zoomLevel >= maxZoom">
+      <mat-icon>zoom_in</mat-icon>
+    </button>
+    
+    <button mat-icon-button (click)="resetZoom()" [disabled]="zoomLevel === 1">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+</div>

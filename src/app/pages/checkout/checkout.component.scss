@@ -1,0 +1,396 @@
+.checkout-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+
+  h1 {
+    margin: 0 0 8px 0;
+    color: #333;
+  }
+
+  p {
+    margin: 0;
+    color: #666;
+  }
+}
+
+.checkout-content {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 32px;
+}
+
+.checkout-form {
+  .form-section {
+    margin-bottom: 24px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .full-width {
+    width: 100%;
+  }
+
+  .step-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+}
+
+// Kayıtlı Adresler
+.saved-addresses {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+
+  .saved-address-list {
+    margin-top: 16px;
+  }
+
+  .address-option {
+    display: block;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+
+    &:hover {
+      border-color: #1976d2;
+    }
+
+    .address-details {
+      margin-left: 8px;
+
+      strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #333;
+      }
+
+      p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+      }
+
+      .default-badge {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 8px;
+        background: #4caf50;
+        color: white;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// Kayıtlı Kartlar
+.saved-cards {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+
+  .saved-card-list {
+    margin-top: 16px;
+  }
+
+  .card-option {
+    display: block;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+
+    &:hover {
+      border-color: #1976d2;
+    }
+
+    .card-details {
+      margin-left: 8px;
+
+      strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #333;
+        font-family: 'Courier New', monospace;
+      }
+
+      p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+      }
+
+      .default-badge {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 8px;
+        background: #4caf50;
+        color: white;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// Kart Detayları
+.card-details {
+  h4 {
+    margin: 0 0 16px 0;
+    color: #333;
+  }
+
+  .card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    mat-form-field {
+      width: 100%;
+      
+      input {
+        cursor: text;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  .card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+}
+
+// Sipariş Özeti
+.order-summary {
+  h3 {
+    margin: 0 0 16px 0;
+    color: #333;
+  }
+
+  .order-items {
+    margin-bottom: 24px;
+  }
+
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .item-image {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .item-details {
+      flex: 1;
+
+      .item-name {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+      }
+
+      .item-quantity {
+        color: #666;
+        font-size: 14px;
+      }
+    }
+
+    .item-total {
+      font-weight: 600;
+      color: #1976d2;
+    }
+  }
+
+  .order-totals {
+    margin-bottom: 24px;
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &.final-total {
+        font-weight: 600;
+        font-size: 18px;
+        color: #1976d2;
+        border-top: 2px solid #1976d2;
+        padding-top: 16px;
+        margin-top: 16px;
+      }
+    }
+  }
+
+  .payment-summary {
+    h4 {
+      margin: 0 0 12px 0;
+      color: #333;
+    }
+
+    .payment-info {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 14px;
+
+      span:first-child {
+        color: #666;
+      }
+
+      span:last-child {
+        font-weight: 600;
+        color: #333;
+      }
+    }
+  }
+}
+
+// Sidebar Özeti
+.summary-sidebar {
+  .summary-card {
+    position: sticky;
+    top: 20px;
+  }
+
+  .summary-items {
+    margin-bottom: 16px;
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #eee;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .summary-totals {
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &.final {
+        font-weight: 600;
+        font-size: 18px;
+        color: #1976d2;
+        border-top: 2px solid #1976d2;
+        padding-top: 16px;
+        margin-top: 16px;
+      }
+    }
+  }
+}
+
+// Kaydetme Seçenekleri
+.save-options {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #1976d2;
+
+  .save-details {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #dee2e6;
+  }
+
+  mat-checkbox {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+// Boş Sepet
+.empty-cart {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    color: #ccc;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+    color: #333;
+  }
+
+  p {
+    margin-bottom: 24px;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .checkout-content {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .card-row {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-sidebar {
+    order: -1;
+  }
+}

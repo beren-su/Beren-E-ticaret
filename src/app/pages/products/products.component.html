@@ -1,0 +1,84 @@
+<div class="products-page">
+  <div class="page-header">
+    <h1>Ürünler</h1>
+    <p>En yeni ve popüler ürünlerimizi keşfedin</p>
+  </div>
+
+  <!-- Arama ve Filtreleme -->
+  <div class="filters-section">
+    <div class="search-bar">
+      <mat-form-field appearance="outline" class="search-input">
+        <mat-label>Ara...</mat-label>
+        <input matInput [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Ürün adı, kategori...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="filter-controls">
+      <mat-form-field appearance="outline">
+        <mat-label>Kategori</mat-label>
+        <mat-select [(ngModel)]="selectedCategory" (selectionChange)="onFilterChange()">
+          <mat-option value="">Tüm Kategoriler</mat-option>
+          <mat-option *ngFor="let category of categories" [value]="category">
+            {{ getCategoryName(category) }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Sıralama</mat-label>
+        <mat-select [(ngModel)]="sortBy" (selectionChange)="onSortChange()">
+          <mat-option value="name">İsme Göre</mat-option>
+          <mat-option value="price-low">Fiyat (Düşükten Yükseğe)</mat-option>
+          <mat-option value="price-high">Fiyat (Yüksekten Düşüğe)</mat-option>
+          <mat-option value="rating">Puana Göre</mat-option>
+          <mat-option value="newest">En Yeni</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="view-toggle">
+        <button mat-icon-button [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')">
+          <mat-icon>grid_view</mat-icon>
+        </button>
+        <button mat-icon-button [class.active]="viewMode === 'list'" (click)="setViewMode('list')">
+          <mat-icon>view_list</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sonuç Bilgisi -->
+  <div class="results-info" *ngIf="filteredProducts.length > 0">
+    <p>{{ filteredProducts.length }} ürün bulundu</p>
+  </div>
+
+  <!-- Ürün Listesi -->
+  <div class="products-container" [class.list-view]="viewMode === 'list'">
+    <div *ngFor="let product of paginatedProducts" class="product-item">
+      <app-product-card [product]="product"></app-product-card>
+    </div>
+  </div>
+
+  <!-- Boş Sonuç -->
+  <div *ngIf="filteredProducts.length === 0" class="empty-results">
+    <mat-icon>search_off</mat-icon>
+    <h3>Aradığınız kriterlere uygun ürün bulunamadı</h3>
+    <p>Farklı arama terimleri veya filtreler deneyin</p>
+    <button mat-raised-button color="primary" (click)="clearFilters()">
+      Filtreleri Temizle
+    </button>
+  </div>
+
+  <!-- Sayfalama -->
+  <div class="pagination-container" *ngIf="filteredProducts.length > itemsPerPage">
+    <mat-paginator 
+      [length]="filteredProducts.length"
+      [pageSize]="itemsPerPage"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+
+  <!-- Loading Spinner -->
+  <app-loading-spinner></app-loading-spinner>
+</div>

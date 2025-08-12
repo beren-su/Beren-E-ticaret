@@ -1,0 +1,32 @@
+.confirm-dialog {
+  .dialog-title {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .dialog-content {
+    padding: 20px 0;
+    
+    p {
+      margin: 0;
+      color: #666;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+  }
+
+  .dialog-actions {
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 0 0 0;
+
+    .cancel-btn {
+      color: #666;
+    }
+
+    .confirm-btn {
+      background-color: #1976d2;
+    }
+  }
+}

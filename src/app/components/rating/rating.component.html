@@ -1,0 +1,13 @@
+<div class="rating-container">
+  <div class="stars">
+    <mat-icon 
+      *ngFor="let star of stars" 
+      [class]="getStarClass(star)"
+      (click)="!readonly && setRating(star)"
+      (mouseenter)="!readonly && setHoverRating(star)"
+      (mouseleave)="!readonly && setHoverRating(0)">
+      {{ getStarIcon(star) }}
+    </mat-icon>
+  </div>
+  <span class="rating-value" *ngIf="showValue">{{ rating }}/5</span>
+</div>

@@ -1,0 +1,22 @@
+.register-container {
+  max-width: 480px;
+  margin: 32px auto;
+}
+
+.register-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  .user-icon { color: #1976d2; }
+}
+
+.register-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.full-width { width: 100%; }
+
+
+

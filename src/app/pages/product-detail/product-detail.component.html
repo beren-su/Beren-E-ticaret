@@ -1,0 +1,154 @@
+<div class="product-detail-page">
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <app-loading-spinner></app-loading-spinner>
+  </div>
+
+  <!-- Product Not Found -->
+  <div *ngIf="!isLoading && !product" class="not-found">
+    <mat-icon>search_off</mat-icon>
+    <h2>Ürün Bulunamadı</h2>
+    <p>Aradığınız ürün mevcut değil veya kaldırılmış olabilir.</p>
+    <button mat-raised-button color="primary" routerLink="/products">
+      Ürünlere Dön
+    </button>
+  </div>
+
+  <!-- Product Detail -->
+  <div *ngIf="!isLoading && product as p" class="product-container">
+    <!-- Back Button -->
+    <div class="back-button">
+      <button mat-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Ürünlere Dön
+      </button>
+    </div>
+
+    <!-- Product Content -->
+    <div class="product-content">
+      <!-- Product Images -->
+      <div class="product-images">
+        <div class="main-image">
+          <img [src]="p.imageUrl" [alt]="p.name" class="product-image">
+          <div class="image-zoom">
+            <app-image-zoom [src]="p.imageUrl" [alt]="p.name"></app-image-zoom>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+        <div class="product-header">
+          <h1>{{ p.name }}</h1>
+          <div class="product-meta">
+            <div class="rating">
+              <app-rating [rating]="p.rating || 0"></app-rating>
+              <span class="review-count">({{ p.reviewCount }} değerlendirme)</span>
+            </div>
+            <div class="category">
+              <mat-chip>{{ getCategoryName(p.category) }}</mat-chip>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-price">
+          <div class="price-info">
+            <span class="current-price">{{ getDiscountPrice() | currency:'TRY':'symbol':'1.0-0' }}</span>
+            <span *ngIf="p.discount" class="original-price">{{ p.price | currency:'TRY':'symbol':'1.0-0' }}</span>
+            <span *ngIf="p.discount" class="discount-badge">%{{ p.discount }} İndirim</span>
+          </div>
+        </div>
+
+        <div class="product-description">
+          <h3>Ürün Açıklaması</h3>
+          <p>{{ p.description }}</p>
+        </div>
+
+        <div class="product-tags">
+          <mat-chip *ngFor="let tag of p.tags" class="tag-chip">{{ tag }}</mat-chip>
+        </div>
+
+        <div class="stock-info">
+          <div class="stock-status" [class]="getStockStatusClass()">
+            <mat-icon>{{ p.stock > 0 ? 'check_circle' : 'cancel' }}</mat-icon>
+            <span>{{ getStockStatus() }}</span>
+          </div>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="quantity-selector" *ngIf="p.stock > 0">
+          <label>Adet:</label>
+          <div class="quantity-controls">
+            <button mat-icon-button (click)="onQuantityChange(-1)" [disabled]="selectedQuantity <= 1">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <span class="quantity-display">{{ selectedQuantity }}</span>
+            <button mat-icon-button (click)="onQuantityChange(1)" [disabled]="selectedQuantity >= p.stock">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button mat-raised-button 
+                  color="primary" 
+                  class="add-to-cart-btn"
+                  (click)="addToCart()"
+                  [disabled]="p.stock === 0">
+            <mat-icon>shopping_cart</mat-icon>
+            Sepete Ekle
+          </button>
+
+          <button mat-raised-button 
+                  color="accent"
+                  class="buy-now-btn"
+                  (click)="buyNow()"
+                  [disabled]="p.stock === 0">
+            <mat-icon>flash_on</mat-icon>
+            Hemen Al
+          </button>
+
+          <button mat-icon-button 
+                  [color]="isInWishlist() ? 'warn' : ''"
+                  class="wishlist-btn"
+                  (click)="addToWishlist()"
+                  [matTooltip]="isInWishlist() ? 'Favorilerden Çıkar' : 'Favorilere Ekle'">
+            <mat-icon>{{ isInWishlist() ? 'favorite' : 'favorite_border' }}</mat-icon>
+          </button>
+        </div>
+
+        <!-- Product Features -->
+        <div class="product-features">
+          <div class="feature-item">
+            <mat-icon>local_shipping</mat-icon>
+            <span>Ücretsiz Kargo</span>
+          </div>
+          <div class="feature-item">
+            <mat-icon>security</mat-icon>
+            <span>Güvenli Ödeme</span>
+          </div>
+          <div class="feature-item">
+            <mat-icon>undo</mat-icon>
+            <span>14 Gün İade</span>
+          </div>
+          <div class="feature-item">
+            <mat-icon>support_agent</mat-icon>
+            <span>7/24 Destek</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="related-products" *ngIf="relatedProducts.length > 0">
+      <h2>Benzer Ürünler</h2>
+      <div class="related-grid">
+        <app-product-card 
+          *ngFor="let relatedProduct of relatedProducts" 
+          [product]="relatedProduct">
+        </app-product-card>
+      </div>
+    </div>
+  </div>
+</div>

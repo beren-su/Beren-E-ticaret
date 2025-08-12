@@ -1,0 +1,39 @@
+<div class="wishlist-page">
+  <div class="page-header">
+    <h1>Favorilerim</h1>
+    <p *ngIf="wishlist.length > 0">{{ wishlist.length }} ürün favorilerde</p>
+  </div>
+
+  <div *ngIf="wishlist.length > 0; else emptyWishlist" class="wishlist-content">
+    <div class="wishlist-actions">
+      <button mat-raised-button color="primary" (click)="addAllToCart()" [disabled]="wishlist.length === 0">
+        <mat-icon>add_shopping_cart</mat-icon>
+        Tümünü Sepete Ekle
+      </button>
+      
+      <button mat-stroked-button color="warn" (click)="clearWishlist()">
+        <mat-icon>clear_all</mat-icon>
+        Favorileri Temizle
+      </button>
+    </div>
+
+    <div class="wishlist-grid">
+      <app-product-card 
+        *ngFor="let product of wishlist" 
+        [product]="product">
+      </app-product-card>
+    </div>
+  </div>
+
+  <ng-template #emptyWishlist>
+    <div class="empty-wishlist">
+      <mat-icon>favorite_border</mat-icon>
+      <h2>Favori Listeniz Boş</h2>
+      <p>Beğendiğiniz ürünleri favorilere ekleyerek buradan kolayca ulaşabilirsiniz.</p>
+      <button mat-raised-button color="primary" routerLink="/products">
+        <mat-icon>shopping_bag</mat-icon>
+        Alışverişe Başla
+      </button>
+    </div>
+  </ng-template>
+</div>
